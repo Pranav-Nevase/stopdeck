@@ -84,5 +84,37 @@ test('square photo covers a wide canvas',()=>{
   coverDraw(200,100,40,40)
 })
 test('wide photo covers a square canvas',()=>{
-  coverDraw(100,200,80,40)
+  coverDraw(100,100,80,40)
+})
+
+test('drawBackground centered photo crop covers canvas, centers, and preserves aspect ratio', () => {
+  const cases = [
+    { name: 'portrait source on wide canvas', canvas: { width: 1200, height: 600 }, photo: { width: 600, height: 1200 } },
+    { name: 'landscape source on portrait canvas', canvas: { width: 600, height: 1200 }, photo: { width: 1200, height: 600 } },
+  ]
+  for (const { name, canvas, photo } of cases) {
+    const calls = []
+    const ctx = {
+      canvas,
+      fillStyle: '',
+      globalAlpha: 1,
+      fillRect() {},
+      drawImage(...args) { calls.push(args) },
+      createLinearGradient() { return { addColorStop() {} } },
+    }
+    drawBackground(ctx, ['#111111', '#eeeeee'], 135, photo, 40)
+    assert.equal(calls.length, 1, name + ': drawImage called once')
+    const [img, dx, dy, dw, dh] = calls[0]
+    assert.equal(img, photo, name + ': passes photo')
+    // Covers both axes (cover fit: drawn rect spans [0, w] x [0, h]).
+    assert.ok(dx <= 0 && dx + dw >= canvas.width - 1e-9, name + ': covers x axis')
+    assert.ok(dy <= 0 && dy + dh >= canvas.height - 1e-9, name + ': covers y axis')
+    // Matches at least one axis tightly (no unnecessary upscaling).
+    assert.ok(Math.abs(dw - canvas.width) < 1e-9 || Math.abs(dh - canvas.height) < 1e-9, name + ': tight cover fit')
+    // Centered on both axes.
+    near(dx + dw / 2, canvas.width / 2)
+    near(dy + dh / 2, canvas.height / 2)
+    // Preserves source aspect ratio.
+    near(dw / dh, photo.width / photo.height)
+  }
 })
