@@ -1,6 +1,6 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
-const {weakest,recommend}=require('./contrast')
+const {weakest,recommend,drawBackground}=require('./contrast')
 const {palettes}=require('./gradients')
 const pixels=(...levels)=>levels.flatMap(n=>[n,n,n,255])
 test('maximum and minimum contrast',()=>{
@@ -50,4 +50,39 @@ test('weakest pixel among mixed primaries', () => {
   const k = weakest(rgb(...px), false)
   near(k.ratio, Math.min(...blackRatios))
   assert.equal(k.pixel, blackRatios.indexOf(Math.min(...blackRatios))) // blue is darkest
+})
+
+// Issue #11: the photo background covers the canvas, stays centered and keeps its aspect ratio.
+function recordingContext(width,height){
+  const draws=[]
+  return {
+    canvas:{width,height},
+    draws,
+    fillStyle:'',
+    globalAlpha:1,
+    fillRect(){},
+    createLinearGradient(){return{addColorStop(){}}},
+    drawImage(...args){draws.push(args)},
+  }
+}
+function coverDraw(canvasWidth,canvasHeight,photoWidth,photoHeight){
+  const ctx=recordingContext(canvasWidth,canvasHeight)
+  drawBackground(ctx,['#000000','#ffffff'],0,{width:photoWidth,height:photoHeight},50)
+  assert.equal(ctx.draws.length,1)
+  const [photo,x,y,w,h]=ctx.draws[0]
+  assert.equal(photo.width,photoWidth)
+  assert.equal(photo.height,photoHeight)
+  // Cover: no axis is short, and at least one is filled exactly.
+  assert.ok(w>=canvasWidth&&h>=canvasHeight)
+  assert.equal(Math.min(w/canvasWidth,h/canvasHeight),1)
+  // Center: the drawn rectangle's midpoint is the canvas midpoint on both axes.
+  assert.equal(x+w/2,canvasWidth/2)
+  assert.equal(y+h/2,canvasHeight/2)
+  assert.equal(w/h,photoWidth/photoHeight)
+}
+test('square photo covers a wide canvas',()=>{
+  coverDraw(200,100,40,40)
+})
+test('wide photo covers a square canvas',()=>{
+  coverDraw(100,200,80,40)
 })
