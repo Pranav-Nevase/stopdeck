@@ -18,7 +18,17 @@ function css(colors, angle) {
   return 'linear-gradient(' + angle + 'deg, ' + colors.join(', ') + ')'
 }
 
+function tokens(colors, angle) {
+  return [
+    ':root {',
+    '  --stopdeck-angle: ' + angle + 'deg;',
+    ...colors.map((c, i) => '  --stopdeck-color-' + (i + 1) + ': ' + c + ';'),
+    '}'
+  ].join('\n')
+}
+
 function encodeGradient(colors, angle, format) {
+  if (format === 'Tokens') return tokens(colors, angle)
   if (format === 'CSS') return '.gradient { background: ' + css(colors, angle) + '; }'
   if (format === 'JSON') return JSON.stringify({angle, colors}, null, 2)
 
@@ -37,4 +47,4 @@ function encodeGradient(colors, angle, format) {
     '<rect width="1024" height="1024" fill="url(#g)"/></svg>'
   ].join('\n')
 }
-if (typeof module !== 'undefined') module.exports = { palettes, css, encodeGradient }
+if (typeof module !== 'undefined') module.exports = { palettes, css, tokens, encodeGradient }

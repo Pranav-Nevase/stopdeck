@@ -142,7 +142,7 @@ footer.row{flex-wrap:wrap}.formats button{padding:6px 10px}.link{font-size:13px}
 <div id="colors"></div></div>
 <div><label class="row title" for="angle">Angle <output id="degrees"></output></label><input id="angle" type="range" min="0" max="359"></div>
 <div class="export">
-<div class="row"><h3>Export</h3><div class="formats" role="group" aria-label="Export format"><button>CSS</button><button>SVG</button><button>JSON</button></div></div>
+<div class="row"><h3>Export</h3><div class="formats" role="group" aria-label="Export format"><button>CSS</button><button>SVG</button><button>JSON</button><button>Tokens</button></div></div>
 <input type="hidden" id="format" value="CSS">
 <textarea id="code" aria-label="Generated code" readonly></textarea>
 <div class="actions"><button id="copy" aria-live="polite" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg> <span>Copy CSS</span></button><button id="save"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save</button></div>
@@ -252,7 +252,8 @@ el('copy').onclick=async()=>{
 el('save').onclick=()=>{
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([el('code').value]))
- a.download=palettes[current][0].toLowerCase().replaceAll(' ','-')+'.'+el('format').value.toLowerCase()
+ const format=el('format').value
+ a.download=palettes[current][0].toLowerCase().replaceAll(' ','-')+(format==='Tokens'?'-tokens.css':'.'+format.toLowerCase())
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }

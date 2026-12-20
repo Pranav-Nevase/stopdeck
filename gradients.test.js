@@ -39,3 +39,35 @@ for (const [count, colors] of Object.entries(spacingSets)) {
     offsets.forEach((o, i) => assert.ok(Math.abs(o - i / (n - 1)) < 1e-9, 'stop ' + i + ' at ' + o))
   })
 }
+
+// Issue #24: CSS custom properties export.
+const { tokens } = require('./gradients')
+test('Tokens export for two colors', () => {
+  assert.equal(encodeGradient(['#071b33', '#ffc58e'], 115, 'Tokens'), [
+    ':root {',
+    '  --stopdeck-angle: 115deg;',
+    '  --stopdeck-color-1: #071b33;',
+    '  --stopdeck-color-2: #ffc58e;',
+    '}'
+  ].join('\n'))
+})
+test('Tokens export for five colors in stop order', () => {
+  const colors = ['#100c25', '#552da1', '#ff70ec', '#83f9e3', '#fff6b0']
+  const out = tokens(colors, 210)
+  assert.deepEqual([...out.matchAll(/--stopdeck-color-(\d): (#[0-9a-f]{6});/g)].map(m => m[2]), colors)
+  assert.match(out, /--stopdeck-angle: 210deg;/)
+  assert.equal(encodeGradient(colors, 210, 'Tokens'), out)
+})
+test('Tokens export follows reversed stop order', () => {
+  const colors = ['#18144f', '#166ada', '#83f9e3']
+  const reversed = [...colors].reverse()
+  const out = encodeGradient(reversed, 45, 'Tokens')
+  assert.deepEqual([...out.matchAll(/--stopdeck-color-\d: (#[0-9a-f]{6});/g)].map(m => m[1]), reversed)
+  assert.notEqual(out, encodeGradient(colors, 45, 'Tokens'))
+})
+test('existing formats are unchanged by the Tokens export', () => {
+  const colors = ['#18144f', '#166ada', '#83f9e3']
+  assert.equal(encodeGradient(colors, 45, 'CSS'), '.gradient { background: linear-gradient(45deg, #18144f, #166ada, #83f9e3); }')
+  assert.deepEqual(JSON.parse(encodeGradient(colors, 45, 'JSON')), { angle: 45, colors })
+  assert.match(encodeGradient(colors, 45, 'SVG'), /^<svg /)
+})
