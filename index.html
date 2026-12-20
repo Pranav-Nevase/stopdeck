@@ -1,94 +1,215 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Stopdeck · Gradient library</title>
+<title>Stopdeck — Gradient editor</title>
 <style>
-*{box-sizing:border-box}body{background:#15151a;color:#faf8f5;font:16px system-ui;margin:auto;width:min(1100px,92%);padding:36px 0}
-header,nav,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}
-b{font-size:23px;letter-spacing:-1px}b:before{content:"◒";color:#ccff86;margin-right:10px}
-small,label,footer{color:#bebdc8}h1{font-size:clamp(36px,6vw,72px);letter-spacing:-.06em;margin:44px 0 20px}
-main{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}#preview{border-radius:20px;min-height:320px}
-aside{display:grid;gap:15px;background:#202027;padding:22px;border-radius:20px}
-button,select,input,textarea{background:#303039;border:1px solid #464650;color:inherit;font:inherit;padding:10px;border-radius:10px;min-width:0}
-button,select,input{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#ccff86}
-input[type=color]{height:48px;width:100%;padding:3px}input[type=range]{width:100%;accent-color:#ccff86}
-#colors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
-textarea{resize:vertical;width:100%;font:13px/1.5 monospace}#copy{background:#ccff86;color:#15151a;font-weight:700;flex:1}
-h2{margin-top:38px}#library{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
-#library button{text-align:left;background:#202027}span{display:block;height:94px;border-radius:6px;margin-bottom:9px}
-footer{margin-top:32px;font-size:14px}a{color:inherit}
-@media(max-width:740px){main{grid-template-columns:1fr}#preview{min-height:210px}}
+*{box-sizing:border-box}
+:root{--ink:#201f1c;--line:#dcdad4;--paper:#faf9f6;--muted:#69665e;--mono:Consolas,"Courier New",monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+.wrap{width:min(1280px,90%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+.row,nav,.tools,.brand,.arrows,button,a,.formats,.actions,.pick,.toggle{display:flex;align-items:center;gap:9px}
+.row{justify-content:space-between}
+a{color:inherit;text-decoration:none}
+.brand{font:bold 27px Arial,sans-serif;letter-spacing:-1.6px;gap:11px}
+.mark{width:31px;height:27px;transform:skew(-18deg);margin-left:4px;background:linear-gradient(90deg,#371c68 24%,transparent 24% 37%,#c04185 37% 63%,transparent 63% 76%,#fa643c 76%);border-radius:2px}
+nav{gap:34px}
+nav a{height:82px;border-bottom:2px solid transparent;margin-bottom:-1px;color:var(--muted);font-weight:500}
+nav a[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:650}
+a:hover,.plain:hover{color:#a33619}
+svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.link,.plain{font-size:14px;font-weight:550}
+button,input,select,textarea{min-width:0;color:inherit;font:inherit}
+button,select,input[type=range],input[type=color],input[type=checkbox]{cursor:pointer}
+button,select,#phrase,.pick{background:transparent;border:1px solid #cccac3;border-radius:8px;padding:10px 15px;font-weight:550;justify-content:center}
+button:hover,.pick:hover{background:#eeede7}
+button:active{transform:translateY(1px)}
+:focus-visible,.pick:focus-within{outline:3px solid #225fd1;outline-offset:3px}
+.plain{border:0;padding:5px 0;color:#56544f;gap:6px}
+.plain:hover{background:none}
+[hidden]{display:none!important}
+main{padding:clamp(27px,3.3vw,54px) 0 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(345px,1fr);gap:clamp(30px,4vw,66px)}
+.workspace>*{min-width:0}
+.art,.stage{position:relative;isolation:isolate;overflow:hidden;border-radius:14px}
+.art{min-height:clamp(430px,36vw,515px);color:white;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,2.4vw,38px)}
+#preview,.art:before,#veil,#headline{position:absolute;inset:0}
+#preview{z-index:-2}
+.art .row:last-child{align-items:end;gap:16px}
+#count{font:14px var(--mono);letter-spacing:1.5px}
+h1{font:normal clamp(60px,6.3vw,98px)/.98 Georgia,"Times New Roman",serif;letter-spacing:-.065em;margin:0;overflow-wrap:anywhere;text-shadow:0 1px 10px #21123314}
+h1{min-width:0}h1 em{font-weight:normal}
+.round{width:42px;height:42px;flex:none;border-radius:50%;padding:0;background:#21133040;border-color:#ffffffb5;color:white}
+.round:hover{background:#21133055}
+.round.dark{color:#171614;background:#ffffff50;border-color:#17161499}
+.round.dark:hover{background:#ffffffa0}
+.dark{color:#171614}
+#count,h1{text-shadow:0 1px 6px #0002}
+#count.dark,h1.dark{text-shadow:none}
 
-.audit{margin:40px 0;border-top:1px solid #464650}
-.audit h2{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;margin-bottom:0}
-.audit section{margin:22px 0}.audit input[type=file]{max-width:100%}
-.checkgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;margin:20px 0;align-items:center}
-.stage{position:relative;isolation:isolate;overflow:hidden;border-radius:16px}
+.round svg{width:20px;height:20px}
+.art:fullscreen,.art.large{position:fixed;inset:0;z-index:10;border-radius:0;min-height:0}
+.art.large .row:last-child,.art.large #count,.art.large:before{visibility:hidden}
+.art.large #expand{margin-left:auto}
+body:has(.large){overflow:hidden}
+aside{display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+h2,h3,p{margin:0}
+h3,.title{font-size:16px;font-weight:650;letter-spacing:-.35px}
+.tools{gap:18px}
+#colors{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:10px;margin-top:14px}
+.swatch{min-width:0;text-align:center}
+input[type=color]{box-shadow:0 0 0 1px #0001;display:block;width:100%;height:clamp(52px,4.3vw,70px);border:0;border-radius:8px;background:none;padding:0;overflow:hidden}
+input::-webkit-color-swatch-wrapper{padding:0}
+input::-moz-color-swatch{border:0;border-radius:8px}
+input::-webkit-color-swatch{border:none;border-radius:8px}
+.hex{display:block;margin-top:9px;font:13px var(--mono);color:#48463f}
+output{font:14px var(--mono)}
+input[type=range]{display:block;appearance:none;width:100%;height:22px;margin:12px 0 0;background:linear-gradient(to right,var(--ink) var(--fill,45%),var(--line) 0) center/100% 4px no-repeat}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:white;border:4px solid var(--ink);box-shadow:0 1px 3px #0002}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;border:4px solid var(--ink);background:white;border-radius:50%}
+.export{padding-top:21px;border-top:1px solid var(--line)}
+.formats{gap:3px;background:#ebeae5;padding:3px;border-radius:8px}
+.formats button{border:0;font-size:12px;padding:5px 12px;border-radius:6px;color:var(--muted)}
+.formats [aria-pressed=true]{background:white;box-shadow:0 1px 3px #2722171f;color:var(--ink)}
+textarea{display:block;border:1px solid #e1dfd8;border-radius:8px;padding:13px 15px;width:100%;background:#f0efe9;font:13px/1.6 var(--mono);resize:vertical;height:96px;overflow-wrap:anywhere}
+#code{margin:15px 0}
+.actions{gap:10px}
+.actions button{min-height:46px}
+.primary{color:white;background:var(--ink);border-color:var(--ink);flex:1}
+.primary:hover{background:#413e38}
+#save{padding-inline:20px}
+.library{margin:clamp(35px,3.8vw,56px) 0 40px}
+h2{font-size:24px;letter-spacing:-1px;font-weight:650}
+#library{margin-top:18px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:22px 18px}
+#library button{display:block;position:relative;text-align:left;padding:0;border:0;background:none;font-weight:550;font-size:14px}
+#library span{display:block;aspect-ratio:1.86;border-radius:8px;margin-bottom:9px}
+#library button:hover span{outline:2px solid #97938b;outline-offset:3px}
+#library button[aria-pressed=true] span{outline:2px solid var(--ink);outline-offset:3px}
+#library button[aria-pressed=true]:after{content:"✓";position:absolute;top:9px;right:9px;background:white;color:#191816;width:23px;line-height:23px;border-radius:50%;text-align:center;font-weight:bold}
+footer{border-top:1px solid var(--line);padding:22px 0 32px;color:var(--muted);font-size:14px}
+.stage{aspect-ratio:16/9}
 canvas{display:block;width:100%}
-#headline,#veil{position:absolute;inset:0;display:grid;place-items:center}
-#headline{font-size:clamp(18px,3vw,38px);text-align:center;padding:6%;overflow-wrap:anywhere;line-height:1.05}
+#headline{display:grid;place-items:center;font:normal clamp(22px,3.65vw,56px)/1 Georgia,serif;letter-spacing:-.04em;padding:5%;text-align:center;overflow-wrap:anywhere}
 #pin{position:absolute;width:18px;height:18px;border:3px solid white;box-shadow:0 0 0 2px black,inset 0 0 0 1px black;border-radius:50%;transform:translate(-50%,-50%)}
-.result{display:grid;gap:12px;min-width:0}
-#phrase{display:block;width:100%;margin-top:5px}
-#score{font-size:18px;color:#ccff86}
-input[type=checkbox]{accent-color:#ccff86}
-.audit small{display:block;line-height:1.6;max-width:85ch}
-aside,main>*{min-width:0}
-@media(max-width:740px){.checkgrid{grid-template-columns:1fr}.audit label{max-width:100%}}
+.hint,#message{font-size:14px;color:var(--muted);margin-top:14px;line-height:1.6;max-width:75ch}
+#message{color:#a33619}
+#message:empty{display:none}
+.pick{position:relative;cursor:pointer}
+#photo{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.photo{justify-content:flex-start;flex-wrap:wrap;margin-top:18px}
+#strengthRow{display:block;margin-top:16px}
+#score{background:#efeee8;border-left:3px solid #9b6a43;padding:12px 16px;font-size:15px;line-height:1.6}
+#score.pass{border-color:#217449}
+#phrase,select{display:block;width:100%;margin-top:6px;background:white;font-weight:400}
+.pair{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.toggle input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+#checkView aside{gap:13px}
+#checkView textarea{height:86px}
+#copyFix{flex:none}
+@media(max-width:1050px){#library{grid-template-columns:repeat(4,1fr)}.art .row:last-child{flex-direction:column;align-items:start}.art .arrows{align-self:end}}
+@media(max-width:800px){
+.wrap{width:91%}.workspace{grid-template-columns:1fr;gap:24px}.art{min-height:0;aspect-ratio:1.6}.art .row:last-child{flex-direction:row;align-items:end}
+.art.large{aspect-ratio:auto}.brand{font-size:23px}.mark{width:25px;height:22px}nav{gap:20px}nav a{height:68px;font-size:14px}
+#library{grid-template-columns:repeat(3,1fr)}.library{margin-top:32px}h1{font-size:clamp(38px,8vw,60px)}#headline{font-size:6vw}
+}
+@media(max-width:590px){
+header .wrap{display:grid;grid-template-columns:1fr auto;padding-top:16px;row-gap:4px}nav{grid-row:2;grid-column:1/-1;gap:24px}nav a{height:48px}
+main{padding-top:20px}.art{padding:18px;aspect-ratio:1.42}.round{width:34px;height:34px}.arrows{gap:6px}.art .row:last-child{gap:8px}#count{font-size:12px}
+#library{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.hex{font-size:clamp(10px,2.9vw,13px)}#colors{gap:6px}.tools{gap:12px}.plain{font-size:13px}
+footer.row{flex-wrap:wrap}.formats button{padding:6px 10px}.link{font-size:13px}.art{border-radius:10px}.stage{border-radius:8px}
+}
 </style>
-<header><b>Stopdeck</b><small><a href="#contrast">Check contrast ↓</a> &nbsp; · &nbsp; <a href="https://github.com/tohar241/stopdeck/issues">Contribute ↗</a></small></header>
-<h1 id="name"></h1>
-<main><div id="preview" role="img"></div>
+</head>
+<body>
+<header><div class="wrap row">
+<a class="brand" href="#editor"><i class="mark"></i>Stopdeck</a>
+<nav aria-label="Workspace"><a href="#editor" id="editLink">Gradient editor</a><a href="#contrast" id="checkLink">Contrast checker</a></nav>
+<a class="link" href="https://github.com/tohar241/stopdeck">GitHub <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+</div></header>
+<main class="wrap">
+<div class="workspace" id="editView">
+<div class="art">
+<div id="preview" role="img"></div>
+<div class="row"><span id="count"></span><button class="round" id="expand" aria-label="Expand gradient" title="Expand gradient"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button></div>
+<div class="row"><h1 id="name" aria-live="polite"></h1><div class="arrows">
+<button class="round" id="prev" aria-label="Previous preset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button class="round" id="next" aria-label="Next preset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button></div></div>
+</div>
 <aside>
-<div id="colors"></div>
-<section><button id="reverse">Reverse</button><button id="reset">Reset</button></section>
-<label>Angle &nbsp; <output id="degrees"></output><input id="angle" type="range" min="0" max="359"></label>
-<nav><select id="format" aria-label="Export format"><option>CSS</option><option>SVG</option><option>JSON</option></select><button id="copy">Copy CSS</button><button id="save">Save</button></nav>
-<textarea id="code" aria-label="Generated code" readonly rows="4"></textarea>
-</aside></main>
-<div class="audit" id="contrast">
-<h2>Can you read it?</h2>
-<p>Check text across the entire gradient or layer it over a local photo.</p>
-<section>
-<label>Text <select id="ink"><option>White</option><option>Black</option></select></label>
-<label>Target <select id="target"><option value="4.5">4.5 · Normal</option><option value="3">3 · Large</option><option value="7">7 · Enhanced</option></select></label>
-<label>Photo <input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<button id="clear" hidden>Remove photo</button>
-</section>
+<div><div class="row"><h3>Color stops</h3><div class="tools"><button class="plain" id="reverse"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg> Reverse</button><button class="plain" id="reset"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg> Reset</button></div></div>
+<div id="colors"></div></div>
+<div><label class="row title" for="angle">Angle <output id="degrees"></output></label><input id="angle" type="range" min="0" max="359"></div>
+<div class="export">
+<div class="row"><h3>Export</h3><div class="formats" role="group" aria-label="Export format"><button>CSS</button><button>SVG</button><button>JSON</button></div></div>
+<input type="hidden" id="format" value="CSS">
+<textarea id="code" aria-label="Generated code" readonly></textarea>
+<div class="actions"><button id="copy" aria-live="polite" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 9h12v12H9zM5 15H3V3h12v2"/></svg> <span>Copy CSS</span></button><button id="save"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Save</button></div>
+</div>
+</aside></div>
+<div class="workspace" id="checkView" hidden>
+<div>
+<div class="stage"><canvas width="480" height="270" id="sample" aria-label="Contrast preview"></canvas><div id="veil"></div><strong id="headline">After the rain</strong><i id="pin" title="Lowest contrast sample"></i></div>
+<div class="row photo"><label class="pick"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M15 8h1"/></svg> Add photo<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label><button class="plain" id="clear" hidden>Remove photo</button></div>
 <label id="strengthRow" hidden>Gradient over photo <output id="strengthValue"></output><input id="strength" type="range" min="0" max="100" value="45"></label>
 <div id="message" role="alert"></div>
-<div class="checkgrid">
-<div class="stage"><canvas width="480" height="270" id="sample" aria-label="Contrast preview"></canvas><div id="veil"></div><strong id="headline">After the rain</strong><i id="pin" title="Lowest contrast sample"></i></div>
-<div class="result">
-<label>Preview text<input id="phrase" maxlength="44" value="After the rain"></label>
-<div id="score" role="status"></div>
-<label><input id="fix" type="checkbox"> Preview suggested overlay</label>
-<textarea id="recipe" readonly rows="5" aria-label="Suggested CSS"></textarea>
-<button id="copyFix">Copy suggested CSS</button>
-</div></div>
-<small>The ring marks a lowest-contrast point. Checks all 129,600 background pixels at 16:9, including areas outside the text. Photos stay on this device. Check each final crop and image separately. Results are estimates, not a compliance certificate. The export panel above saves only the gradient.</small>
+<p class="hint">The ring marks the weakest contrast in the entire 16:9 crop, including areas outside the text. The estimate uses 480 × 270 samples. Check your final layout separately. Photos stay on this device.</p>
 </div>
-<h2>Choose a starting point</h2><div id="library"></div>
-<footer>Works offline · No tracking<a href="https://github.com/tohar241/stopdeck/blob/main/CONTRIBUTING.md">Add a palette ↗</a></footer>
+<aside>
+<h2>Text contrast</h2>
+<label>Preview text<input id="phrase" maxlength="44" value="After the rain"></label>
+<div class="pair"><label>Text color<select id="ink"><option>White</option><option>Black</option></select></label>
+<label>Target<select id="target"><option value="4.5">4.5 · Normal</option><option value="3">3 · Large</option><option value="7">7 · Enhanced</option></select></label></div>
+<div id="score" role="status"></div>
+<label class="toggle"><input id="fix" type="checkbox"> Preview suggested overlay</label>
+<textarea id="recipe" readonly aria-label="Suggested CSS"></textarea>
+<button class="primary" id="copyFix" aria-live="polite">Copy suggested CSS</button>
+</aside></div>
+<section class="library"><div class="row"><h2>Preset library</h2><a class="plain" href="https://github.com/tohar241/stopdeck/blob/main/CONTRIBUTING.md"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg> Add a palette</a></div><div id="library"></div></section>
+<footer class="row">Works offline · No tracking<a href="https://github.com/tohar241/stopdeck/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22">Find a first issue <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></svg></a></footer>
+</main>
 <script src="contrast.js"></script>
 <script src="gradients.js"></script>
 <script>
+// Pick the foreground at each control's position without tinting the gradient.
+function adaptLabels(angle){
+ const box=el('preview').getBoundingClientRect()
+ if(!box.width)return
+ const a=angle*Math.PI/180, dx=Math.sin(a)*box.width, dy=-Math.cos(a)*box.height
+ const colors=stops.map(c=>c.slice(1).match(/../g).map(x=>parseInt(x,16)))
+ for(const item of document.querySelectorAll('.art h1,.art button,#count')){
+  const rect=item.getBoundingClientRect()
+  const x=(rect.left+rect.width/2-box.left)/box.width-.5
+  const y=(rect.top+rect.height/2-box.top)/box.height-.5
+  const pos=Math.max(0,Math.min(1,.5+(dx*x+dy*y)/(Math.abs(dx)+Math.abs(dy))))*(colors.length-1)
+  const i=Math.min(colors.length-2,Math.floor(pos))
+  const rgb=colors[i].map((v,j)=>Math.round(v+(colors[i+1][j]-v)*(pos-i)))
+  item.classList.toggle('dark',weakest([...rgb,255],false).ratio>(item.id==='name'?6.75:4.58))
+ }
+}
 const el=id=>document.getElementById(id)
 let current, stops
 function render(){
  audit()
  const angle=+el('angle').value, format=el('format').value
  el('preview').style.background=css(stops,angle)
+ adaptLabels(angle)
  el('preview').setAttribute('aria-label',stops.join(' to ')+' at '+angle+' degrees')
+ el('angle').style.setProperty('--fill',angle/359*100+'%')
+ document.querySelectorAll('.formats button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===format))
  el('degrees').value=angle+'°'
- el('copy').textContent='Copy '+format
+ el('copy').querySelector('span').textContent='Copy '+format
  el('code').value=encodeGradient(stops,angle,format)
 }
 function select(i){
  current=i
  const [name,angle,colors]=palettes[i]
- el('name').textContent=name
+ const words=name.split(' ')
+ const italic=document.createElement('em')
+ italic.textContent=words.pop()
+ el('name').replaceChildren(words.length?words.join(' ')+' ':'',italic)
+ el('count').textContent=String(i+1).padStart(2,'0')+' / '+palettes.length
  stops=colors.slice()
  el('angle').value=angle
  Array.from(el('library').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
@@ -101,7 +222,13 @@ function paint(){
  picker.value=color
  picker.setAttribute('aria-label','Color '+(i+1))
  picker.oninput=()=>{stops[i]=picker.value;render()}
- return picker
+ const swatch=document.createElement('div'),hex=document.createElement('span')
+ swatch.className='swatch'
+ hex.className='hex'
+ hex.textContent=color.toUpperCase()
+ picker.addEventListener('input',()=>hex.textContent=picker.value.toUpperCase())
+ swatch.append(picker,hex)
+ return swatch
  }))
  render()
 }
@@ -109,15 +236,18 @@ palettes.forEach(([name,angle,colors],i)=>{
  const button=document.createElement('button'),sample=document.createElement('span')
  sample.style.background=css(colors,angle)
  button.append(sample,name)
- button.onclick=()=>select(i)
+ button.onclick=()=>{
+  select(i)
+  if(window.scrollY>90)window.scrollTo(0,0)
+ }
  el('library').append(button)
 })
 el('reverse').onclick=()=>{stops.reverse();paint()}
 el('reset').onclick=()=>select(current)
 el('angle').oninput=el('format').onchange=render
 el('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(el('code').value);el('copy').textContent='Copied!'}
- catch{el('code').select();el('copy').textContent='Ctrl/Cmd + C'}
+ try{await navigator.clipboard.writeText(el('code').value);el('copy').querySelector('span').textContent='Copied!'}
+ catch{el('code').select();el('copy').querySelector('span').textContent='Ctrl/Cmd + C'}
 }
 el('save').onclick=()=>{
  const a=document.createElement('a')
@@ -142,6 +272,8 @@ function audit(){
  el('pin').style.top=((Math.floor(shown.pixel/480)+.5)/270*100)+'%'
  const ratio=r=>(Math.floor(r*100)/100).toFixed(2)+':1'
  el('score').textContent=ratio(shown.ratio)+(shown.ratio>=target?' meets':' falls below')+' target. '+(opacity?opacity+'% '+(white?'black':'white')+' overlay gives '+ratio(after.ratio)+'.':'No overlay needed.')
+ el('score').classList.toggle('pass',shown.ratio>=target)
+ el('strength').style.setProperty('--fill',strength+'%')
  el('strengthValue').textContent=strength+'%'
  const colors=photo?stops.map(c=>c+Math.round(strength*255/100).toString(16).padStart(2,'0')):stops
  const layers=['linear-gradient('+shade+', '+shade+')',css(colors,angle)]
@@ -183,7 +315,7 @@ const compare=document.createElement('button')
 compare.type='button'
 compare.textContent='Use higher contrast text'
 compare.title='Compare black and white before any suggested overlay'
-el('ink').closest('label').after(compare)
+el('ink').closest('.pair').after(compare)
 compare.onclick=()=>{
  const canvas=el('sample')
  const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
@@ -194,13 +326,49 @@ compare.onclick=()=>{
  const show=n=>(Math.floor(n*100)/100).toFixed(2)+':1'
  el('score').textContent+=' Before overlay — black '+show(dark)+', white '+show(light)+'.'
 }
-const join=document.createElement('a')
-join.href='https://github.com/tohar241/stopdeck/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22'
-join.textContent='Find a first issue on GitHub ↗'
-join.style.color='#ccff86'
-const invite=document.createElement('p')
-invite.append('Want to design a palette or improve the checker? ',join)
-el('library').after(invite)
 
+document.querySelectorAll('.formats button').forEach(b=>b.onclick=()=>{
+ el('format').value=b.textContent
+ render()
+})
+el('prev').onclick=()=>select((current+palettes.length-1)%palettes.length)
+el('next').onclick=()=>select((current+1)%palettes.length)
+const art=document.querySelector('.art')
+function expand(open){
+ art.classList.toggle('large',open)
+ const label=open?'Close preview':'Expand gradient'
+ el('expand').title=label
+ el('expand').setAttribute('aria-label',label)
+ el('expand').querySelector('path').setAttribute('d',open?'M5 5l14 14M19 5 5 19':'M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6')
+ for(const node of document.querySelectorAll('header,aside,.library,footer'))node.inert=open
+ el('expand').focus({preventScroll:true})
+ adaptLabels(+el('angle').value)
+}
+el('expand').onclick=()=>expand(!art.classList.contains('large'))
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&art.classList.contains('large'))expand(false)
+})
+function view(){
+ const checking=location.hash==='#contrast'
+ if(art.classList.contains('large'))expand(false)
+ el('editView').hidden=checking
+ el('checkView').hidden=!checking
+ el('editLink').toggleAttribute('aria-current',!checking)
+ el('checkLink').toggleAttribute('aria-current',checking)
+ el(checking?'checkLink':'editLink').setAttribute('aria-current','page')
+ document.title='Stopdeck — '+(checking?'Contrast checker':'Gradient editor')
+}
+document.querySelectorAll('header a[href^="#"]').forEach(a=>a.onclick=e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey)return
+ e.preventDefault()
+ history.pushState(null,'',a.hash)
+ view()
+})
+window.addEventListener('hashchange',view)
+window.addEventListener('popstate',view)
 select(0)
-</script></html>
+view()
+if(window.ResizeObserver)new ResizeObserver(()=>adaptLabels(+el('angle').value)).observe(art)
+</script>
+</body>
+</html>
