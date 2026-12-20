@@ -14,3 +14,6 @@ Open a pull request describing what the gradient is for, how you tested it and h
 
 For code changes, include a regression test where practical. Keep offline use working and avoid external assets. Please give specific, respectful feedback on other submissions.
 
+## Manual checks
+
+See [docs/photo-checks.md](docs/photo-checks.md) for repeatable manual checks of the photo contrast checker.
