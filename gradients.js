@@ -1,5 +1,6 @@
 const palettes = [
   ["Solar Bloom", 125, ["#36196a","#c04185","#ff7354","#ffdf87"]],
+  ["Marine Depths", 200, ["#0070d8","#003aa6","#002a78","#060061","#0d001a"]],
   ["Cold Snap", 45, ["#18144f","#166ada","#83f9e3"]],
   ["Pear Soda", 160, ["#fff6b0","#c0fb76","#008e73"]],
   ["After Hours", 210, ["#100c25","#552da1","#ff70ec"]],
