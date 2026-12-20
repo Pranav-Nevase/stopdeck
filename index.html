@@ -19,8 +19,25 @@ h2{margin-top:38px}#library{display:grid;grid-template-columns:repeat(auto-fit,m
 #library button{text-align:left;background:#202027}span{display:block;height:94px;border-radius:6px;margin-bottom:9px}
 footer{margin-top:32px;font-size:14px}a{color:inherit}
 @media(max-width:740px){main{grid-template-columns:1fr}#preview{min-height:210px}}
+
+.audit{margin:40px 0;border-top:1px solid #464650}
+.audit h2{font-size:clamp(30px,4vw,48px);letter-spacing:-.05em;margin-bottom:0}
+.audit section{margin:22px 0}.audit input[type=file]{max-width:100%}
+.checkgrid{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;margin:20px 0;align-items:center}
+.stage{position:relative;isolation:isolate;overflow:hidden;border-radius:16px}
+canvas{display:block;width:100%}
+#headline,#veil{position:absolute;inset:0;display:grid;place-items:center}
+#headline{font-size:clamp(18px,3vw,38px);text-align:center;padding:6%;overflow-wrap:anywhere;line-height:1.05}
+#pin{position:absolute;width:18px;height:18px;border:3px solid white;box-shadow:0 0 0 2px black,inset 0 0 0 1px black;border-radius:50%;transform:translate(-50%,-50%)}
+.result{display:grid;gap:12px;min-width:0}
+#phrase{display:block;width:100%;margin-top:5px}
+#score{font-size:18px;color:#ccff86}
+input[type=checkbox]{accent-color:#ccff86}
+.audit small{display:block;line-height:1.6;max-width:85ch}
+aside,main>*{min-width:0}
+@media(max-width:740px){.checkgrid{grid-template-columns:1fr}.audit label{max-width:100%}}
 </style>
-<header><b>Stopdeck</b><small>Gradient library &nbsp; / &nbsp; 01</small></header>
+<header><b>Stopdeck</b><small><a href="#contrast">Check contrast ↓</a> &nbsp; · &nbsp; <a href="https://github.com/tohar241/stopdeck/issues">Contribute ↗</a></small></header>
 <h1 id="name"></h1>
 <main><div id="preview" role="img"></div>
 <aside>
@@ -30,13 +47,37 @@ footer{margin-top:32px;font-size:14px}a{color:inherit}
 <nav><select id="format" aria-label="Export format"><option>CSS</option><option>SVG</option><option>JSON</option></select><button id="copy">Copy CSS</button><button id="save">Save</button></nav>
 <textarea id="code" aria-label="Generated code" readonly rows="4"></textarea>
 </aside></main>
+<div class="audit" id="contrast">
+<h2>Can you read it?</h2>
+<p>Check text across the entire gradient or layer it over a local photo.</p>
+<section>
+<label>Text <select id="ink"><option>White</option><option>Black</option></select></label>
+<label>Target <select id="target"><option value="4.5">4.5 · Normal</option><option value="3">3 · Large</option><option value="7">7 · Enhanced</option></select></label>
+<label>Photo <input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<button id="clear" hidden>Remove photo</button>
+</section>
+<label id="strengthRow" hidden>Gradient over photo <output id="strengthValue"></output><input id="strength" type="range" min="0" max="100" value="45"></label>
+<div id="message" role="alert"></div>
+<div class="checkgrid">
+<div class="stage"><canvas width="480" height="270" id="sample" aria-label="Contrast preview"></canvas><div id="veil"></div><strong id="headline">After the rain</strong><i id="pin" title="Lowest contrast sample"></i></div>
+<div class="result">
+<label>Preview text<input id="phrase" maxlength="44" value="After the rain"></label>
+<div id="score" role="status"></div>
+<label><input id="fix" type="checkbox"> Preview suggested overlay</label>
+<textarea id="recipe" readonly rows="5" aria-label="Suggested CSS"></textarea>
+<button id="copyFix">Copy suggested CSS</button>
+</div></div>
+<small>The ring marks a lowest-contrast point. Checks all 129,600 background pixels at 16:9, including areas outside the text. Photos stay on this device. Check each final crop and image separately. Results are estimates, not a compliance certificate. The export panel above saves only the gradient.</small>
+</div>
 <h2>Choose a starting point</h2><div id="library"></div>
-<footer>Works offline · No tracking<a href="CONTRIBUTING.md">Add a palette ↗</a></footer>
+<footer>Works offline · No tracking<a href="https://github.com/tohar241/stopdeck/blob/main/CONTRIBUTING.md">Add a palette ↗</a></footer>
+<script src="contrast.js"></script>
 <script src="gradients.js"></script>
 <script>
 const el=id=>document.getElementById(id)
 let current, stops
 function render(){
+ audit()
  const angle=+el('angle').value, format=el('format').value
  el('preview').style.background=css(stops,angle)
  el('preview').setAttribute('aria-label',stops.join(' to ')+' at '+angle+' degrees')
@@ -85,5 +126,58 @@ el('save').onclick=()=>{
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
+let photo=null,revision=0
+function audit(){
+ const canvas=el('sample'),ctx=canvas.getContext('2d',{willReadFrequently:true})
+ const angle=+el('angle').value, strength=+el('strength').value
+ drawBackground(ctx,stops,angle,photo,strength)
+ const white=el('ink').value==='White',target=+el('target').value
+ const {before,opacity,after}=recommend(ctx.getImageData(0,0,480,270).data,white,target)
+ const shown=el('fix').checked?after:before
+ const tint=white?'0 0 0':'255 255 255'
+ const shade='rgb('+tint+' / '+opacity+'%)'
+ el('veil').style.background=el('fix').checked?shade:'transparent'
+ el('headline').style.color=white?'white':'black'
+ el('pin').style.left=((shown.pixel%480+.5)/480*100)+'%'
+ el('pin').style.top=((Math.floor(shown.pixel/480)+.5)/270*100)+'%'
+ const ratio=r=>(Math.floor(r*100)/100).toFixed(2)+':1'
+ el('score').textContent=ratio(shown.ratio)+(shown.ratio>=target?' meets':' falls below')+' target. '+(opacity?opacity+'% '+(white?'black':'white')+' overlay gives '+ratio(after.ratio)+'.':'No overlay needed.')
+ el('strengthValue').textContent=strength+'%'
+ const colors=photo?stops.map(c=>c+Math.round(strength*255/100).toString(16).padStart(2,'0')):stops
+ const layers=['linear-gradient('+shade+', '+shade+')',css(colors,angle)]
+ if(photo)layers.push('url("photo.jpg") center / cover')
+ el('recipe').value=(photo?'/* Replace photo.jpg with your image */\n':'')+'.banner {\n  color: '+(white?'white':'black')+';\n  aspect-ratio: 16 / 9;\n  background: '+layers.join(',\n    ')+' white;\n}'
+ el('copyFix').textContent='Copy suggested CSS'
+}
+el('phrase').oninput=()=>el('headline').textContent=el('phrase').value
+el('ink').onchange=el('target').onchange=el('fix').onchange=el('strength').oninput=audit
+el('copyFix').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('recipe').value);el('copyFix').textContent='Copied!'}
+ catch{el('recipe').select();el('copyFix').textContent='Ctrl/Cmd + C'}
+}
+function setPhoto(image){
+ photo?.close()
+ photo=image
+ el('clear').hidden=el('strengthRow').hidden=!photo
+ el('message').textContent=''
+ audit()
+}
+el('clear').onclick=()=>{revision++;el('photo').value='';setPhoto(null)}
+el('photo').onchange=async()=>{
+ const file=el('photo').files[0], id=++revision
+ if(!file)return setPhoto(null)
+ try{
+   if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>15000000)throw Error()
+   const bitmap=await createImageBitmap(file)
+   if(id!==revision)return bitmap.close()
+   setPhoto(bitmap)
+ }catch{
+   if(id!==revision)return
+   setPhoto(null)
+   el('photo').value=''
+   el('message').textContent='Choose a valid PNG, JPEG or WebP file up to 15 MB.'
+ }
+}
+
 select(0)
 </script></html>
