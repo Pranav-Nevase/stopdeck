@@ -198,7 +198,9 @@ const join=document.createElement('a')
 join.href='https://github.com/tohar241/stopdeck/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22'
 join.textContent='Find a first issue on GitHub ↗'
 join.style.color='#ccff86'
-document.querySelector('header')?.append(join)
+const invite=document.createElement('p')
+invite.append('Want to design a palette or improve the checker? ',join)
+el('library').after(invite)
 
 select(0)
 </script></html>
