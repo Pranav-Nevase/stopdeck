@@ -52,10 +52,43 @@ test('weakest pixel among mixed primaries', () => {
   assert.equal(k.pixel, blackRatios.indexOf(Math.min(...blackRatios))) // blue is darkest
 })
 
+// Issue #11: the photo background covers the canvas, stays centered and keeps its aspect ratio.
+function recordingContext(width,height){
+  const draws=[]
+  return {
+    canvas:{width,height},
+    draws,
+    fillStyle:'',
+    globalAlpha:1,
+    fillRect(){},
+    createLinearGradient(){return{addColorStop(){}}},
+    drawImage(...args){draws.push(args)},
+  }
+}
+function coverDraw(canvasWidth,canvasHeight,photoWidth,photoHeight){
+  const ctx=recordingContext(canvasWidth,canvasHeight)
+  drawBackground(ctx,['#000000','#ffffff'],0,{width:photoWidth,height:photoHeight},50)
+  assert.equal(ctx.draws.length,1)
+  const [photo,x,y,w,h]=ctx.draws[0]
+  assert.equal(photo.width,photoWidth)
+  assert.equal(photo.height,photoHeight)
+  // Cover: no axis is short, and at least one is filled exactly.
+  assert.ok(w>=canvasWidth&&h>=canvasHeight)
+  assert.equal(Math.min(w/canvasWidth,h/canvasHeight),1)
+  // Center: the drawn rectangle's midpoint is the canvas midpoint on both axes.
+  assert.equal(x+w/2,canvasWidth/2)
+  assert.equal(y+h/2,canvasHeight/2)
+  assert.equal(w/h,photoWidth/photoHeight)
+}
+test('square photo covers a wide canvas',()=>{
+  coverDraw(200,100,40,40)
+})
+test('wide photo covers a square canvas',()=>{
+  coverDraw(100,100,80,40)
+})
+
 test('drawBackground centered photo crop covers canvas, centers, and preserves aspect ratio', () => {
   const cases = [
-    { name: 'square source on wide canvas', canvas: { width: 1600, height: 900 }, photo: { width: 1000, height: 1000 } },
-    { name: 'wide source on square canvas', canvas: { width: 1000, height: 1000 }, photo: { width: 1600, height: 900 } },
     { name: 'portrait source on wide canvas', canvas: { width: 1200, height: 600 }, photo: { width: 600, height: 1200 } },
     { name: 'landscape source on portrait canvas', canvas: { width: 600, height: 1200 }, photo: { width: 1200, height: 600 } },
   ]

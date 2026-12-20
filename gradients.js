@@ -1,5 +1,6 @@
 const palettes = [
   ["Solar Bloom", 125, ["#36196a","#c04185","#ff7354","#ffdf87"]],
+  ["Marine Depths", 200, ["#0070d8","#003aa6","#002a78","#060061","#0d001a"]],
   ["Cold Snap", 45, ["#18144f","#166ada","#83f9e3"]],
   ["Pear Soda", 160, ["#fff6b0","#c0fb76","#008e73"]],
   ["After Hours", 210, ["#100c25","#552da1","#ff70ec"]],
@@ -17,7 +18,17 @@ function css(colors, angle) {
   return 'linear-gradient(' + angle + 'deg, ' + colors.join(', ') + ')'
 }
 
+function tokens(colors, angle) {
+  return [
+    ':root {',
+    '  --stopdeck-angle: ' + angle + 'deg;',
+    ...colors.map((c, i) => '  --stopdeck-color-' + (i + 1) + ': ' + c + ';'),
+    '}'
+  ].join('\n')
+}
+
 function encodeGradient(colors, angle, format) {
+  if (format === 'Tokens') return tokens(colors, angle)
   if (format === 'CSS') return '.gradient { background: ' + css(colors, angle) + '; }'
   if (format === 'JSON') return JSON.stringify({angle, colors}, null, 2)
 
@@ -36,4 +47,4 @@ function encodeGradient(colors, angle, format) {
     '<rect width="1024" height="1024" fill="url(#g)"/></svg>'
   ].join('\n')
 }
-if (typeof module !== 'undefined') module.exports = { palettes, css, encodeGradient }
+if (typeof module !== 'undefined') module.exports = { palettes, css, tokens, encodeGradient }
