@@ -18,6 +18,57 @@ Try **Solar Bloom** at 90 degrees. Reverse the colors and save as SVG for a squa
 
 The SVG uses a square canvas. CSS adapts to its container, so diagonal gradients can look different on a wide banner.
 
+## Responsive gradient banner
+
+Use the Solar Bloom preset to create a responsive banner. The solid background behind the heading keeps the text readable even when you change the gradient colors.
+
+Save the following example as `banner.html` and open it in a browser.
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsive Gradient Banner</title>
+  <style>
+    .gradient {
+      background: linear-gradient(
+        125deg, #36196a, #c04185, #ff7354, #ffdf87
+      );
+    }
+
+    .banner {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: clamp(2rem, 8vw, 6rem) 1rem;
+      border-radius: 1rem;
+      text-align: center;
+    }
+
+    .banner h1 {
+      margin: 0;
+      padding: 0.5em 1em;
+      background-color: #171717;
+      color: #ffffff;
+      border-radius: 0.5em;
+      font-family: system-ui, sans-serif;
+      font-size: clamp(1.5rem, 5vw, 3rem);
+      overflow-wrap: anywhere;
+    }
+  </style>
+</head>
+<body>
+  <header class="banner gradient">
+    <h1>Explore Solar Bloom</h1>
+  </header>
+</body>
+</html>
+```
+
+To try another preset, replace the `.gradient` rule with the CSS exported from Stopdeck.
+
 ## Check text over a gradient or photo
 
 Pick a preset and open **Check contrast**. Choose black or white text, then try your own background photo. The image stays in your browser. For a photo alone, move the gradient slider to zero.
