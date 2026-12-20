@@ -26,3 +26,28 @@ for(const white of [true,false]) for(const target of [3,4.5,7]){
     }
   })
 }
+
+// Issue #15: contrast math on opaque saturated primaries, with luminance derived independently.
+const lin = v => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
+const lum = (r, g, b) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+const rgb = (...px) => px.flatMap(([r, g, b]) => [r, g, b, 255])
+const near = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, a + ' vs ' + b)
+const primaries = { red: [255, 0, 0], green: [0, 255, 0], blue: [0, 0, 255] }
+for (const [name, [r, g, b]] of Object.entries(primaries)) {
+  test('contrast of saturated ' + name, () => {
+    const y = lum(r, g, b)
+    near(weakest(rgb([r, g, b]), true).ratio, 1.05 / (y + 0.05))
+    near(weakest(rgb([r, g, b]), false).ratio, (y + 0.05) / 0.05)
+  })
+}
+test('weakest pixel among mixed primaries', () => {
+  const px = [primaries.red, primaries.green, primaries.blue]
+  const whiteRatios = px.map(([r, g, b]) => 1.05 / (lum(r, g, b) + 0.05))
+  const blackRatios = px.map(([r, g, b]) => (lum(r, g, b) + 0.05) / 0.05)
+  const w = weakest(rgb(...px), true)
+  near(w.ratio, Math.min(...whiteRatios))
+  assert.equal(w.pixel, whiteRatios.indexOf(Math.min(...whiteRatios))) // green is lightest
+  const k = weakest(rgb(...px), false)
+  near(k.ratio, Math.min(...blackRatios))
+  assert.equal(k.pixel, blackRatios.indexOf(Math.min(...blackRatios))) // blue is darkest
+})
