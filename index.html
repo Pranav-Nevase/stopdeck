@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopdeck · Gradient library</title>
+<style>
+*{box-sizing:border-box}body{background:#15151a;color:#faf8f5;font:16px system-ui;margin:auto;width:min(1100px,92%);padding:36px 0}
+header,nav,section,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}
+b{font-size:23px;letter-spacing:-1px}b:before{content:"◒";color:#ccff86;margin-right:10px}
+small,label,footer{color:#bebdc8}h1{font-size:clamp(36px,6vw,72px);letter-spacing:-.06em;margin:44px 0 20px}
+main{display:grid;grid-template-columns:1.6fr 1fr;gap:24px}#preview{border-radius:20px;min-height:320px}
+aside{display:grid;gap:15px;background:#202027;padding:22px;border-radius:20px}
+button,select,input,textarea{background:#303039;border:1px solid #464650;color:inherit;font:inherit;padding:10px;border-radius:10px;min-width:0}
+button,select,input{cursor:pointer}button:hover,button[aria-pressed=true]{border-color:#ccff86}
+input[type=color]{height:48px;width:100%;padding:3px}input[type=range]{width:100%;accent-color:#ccff86}
+#colors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+textarea{resize:vertical;width:100%;font:13px/1.5 monospace}#copy{background:#ccff86;color:#15151a;font-weight:700;flex:1}
+h2{margin-top:38px}#library{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
+#library button{text-align:left;background:#202027}span{display:block;height:94px;border-radius:6px;margin-bottom:9px}
+footer{margin-top:32px;font-size:14px}a{color:inherit}
+@media(max-width:740px){main{grid-template-columns:1fr}#preview{min-height:210px}}
+</style>
+<header><b>Stopdeck</b><small>Gradient library &nbsp; / &nbsp; 01</small></header>
+<h1 id="name"></h1>
+<main><div id="preview" role="img"></div>
+<aside>
+<div id="colors"></div>
+<section><button id="reverse">Reverse</button><button id="reset">Reset</button></section>
+<label>Angle &nbsp; <output id="degrees"></output><input id="angle" type="range" min="0" max="359"></label>
+<nav><select id="format" aria-label="Export format"><option>CSS</option><option>SVG</option><option>JSON</option></select><button id="copy">Copy CSS</button><button id="save">Save</button></nav>
+<textarea id="code" aria-label="Generated code" readonly rows="4"></textarea>
+</aside></main>
+<h2>Choose a starting point</h2><div id="library"></div>
+<footer>Works offline · No tracking<a href="CONTRIBUTING.md">Add a palette ↗</a></footer>
+<script src="gradients.js"></script>
+<script>
+const el=id=>document.getElementById(id)
+let current, stops
+function render(){
+ const angle=+el('angle').value, format=el('format').value
+ el('preview').style.background=css(stops,angle)
+ el('preview').setAttribute('aria-label',stops.join(' to ')+' at '+angle+' degrees')
+ el('degrees').value=angle+'°'
+ el('copy').textContent='Copy '+format
+ el('code').value=encodeGradient(stops,angle,format)
+}
+function select(i){
+ current=i
+ const [name,angle,colors]=palettes[i]
+ el('name').textContent=name
+ stops=colors.slice()
+ el('angle').value=angle
+ Array.from(el('library').children).forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
+ paint()
+}
+function paint(){
+ el('colors').replaceChildren(...stops.map((color,i)=>{
+ const picker=document.createElement('input')
+ picker.type='color'
+ picker.value=color
+ picker.setAttribute('aria-label','Color '+(i+1))
+ picker.oninput=()=>{stops[i]=picker.value;render()}
+ return picker
+ }))
+ render()
+}
+palettes.forEach(([name,angle,colors],i)=>{
+ const button=document.createElement('button'),sample=document.createElement('span')
+ sample.style.background=css(colors,angle)
+ button.append(sample,name)
+ button.onclick=()=>select(i)
+ el('library').append(button)
+})
+el('reverse').onclick=()=>{stops.reverse();paint()}
+el('reset').onclick=()=>select(current)
+el('angle').oninput=el('format').onchange=render
+el('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(el('code').value);el('copy').textContent='Copied!'}
+ catch{el('code').select();el('copy').textContent='Ctrl/Cmd + C'}
+}
+el('save').onclick=()=>{
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([el('code').value]))
+ a.download=palettes[current][0].toLowerCase().replaceAll(' ','-')+'.'+el('format').value.toLowerCase()
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+select(0)
+</script></html>
