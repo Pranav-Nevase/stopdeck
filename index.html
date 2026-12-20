@@ -179,5 +179,26 @@ el('photo').onchange=async()=>{
  }
 }
 
+const compare=document.createElement('button')
+compare.type='button'
+compare.textContent='Use higher contrast text'
+compare.title='Compare black and white before any suggested overlay'
+el('ink').closest('label').after(compare)
+compare.onclick=()=>{
+ const canvas=el('sample')
+ const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data
+ const dark=weakest(data,false).ratio, light=weakest(data,true).ratio
+ if(dark!==light)el('ink').value=dark>light?'Black':'White'
+ el('fix').checked=false
+ audit()
+ const show=n=>(Math.floor(n*100)/100).toFixed(2)+':1'
+ el('score').textContent+=' Before overlay — black '+show(dark)+', white '+show(light)+'.'
+}
+const join=document.createElement('a')
+join.href='https://github.com/tohar241/stopdeck/issues?q=is%3Aopen+is%3Aissue+label%3A%22good+first+issue%22'
+join.textContent='Find a first issue on GitHub ↗'
+join.style.color='#ccff86'
+document.querySelector('header')?.append(join)
+
 select(0)
 </script></html>
