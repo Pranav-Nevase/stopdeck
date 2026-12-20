@@ -3,13 +3,17 @@ const palettes = [
   ["Marine Depths", 200, ["#0070d8","#003aa6","#002a78","#060061","#0d001a"]],
   ["Cold Snap", 45, ["#18144f","#166ada","#83f9e3"]],
   ["Pear Soda", 160, ["#fff6b0","#c0fb76","#008e73"]],
+  ["Arabian Sunset", 145, ["#100e00","#241e00","#423000","#976d01"]],
   ["After Hours", 210, ["#100c25","#552da1","#ff70ec"]],
   ["Soft Clay", 90, ["#71352f","#cd8364","#fae2bd"]],
   ["Ink Wash", 0, ["#10151d","#52627a","#d7e2ec"]],
   ["Lagoon", 110, ["#092237","#008888","#ffdba5"]],
   ["Cherry Ice", 145, ["#9a0030","#ff5363","#fff1e2"]],
+  ["Aero", 145, ["#ff98ea","#b6b1ff","#e2ffe3"]],
+  ["Stargazer", 145, ["#0c000e","#07000e","#0a0730","#0a0091"]],
   ["Ultraviolet", 60, ["#3720ae","#844bfc","#c2eaff"]],
   ["Moss", 30, ["#142821","#638552","#ecdb81"]],
+  ["Alpine", 30, ["#03d1ff","#aefcff","#f7feff"]],
   ["Apricot", 180, ["#fff6c1","#ff9872"]],
   ["Stormglass", 235, ["#182745","#766d9e","#c1cadb"]]
 ]
