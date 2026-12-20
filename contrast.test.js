@@ -1,6 +1,6 @@
 const {test}=require('node:test')
 const assert=require('node:assert/strict')
-const {weakest,recommend}=require('./contrast')
+const {weakest,recommend,drawBackground}=require('./contrast')
 const {palettes}=require('./gradients')
 const pixels=(...levels)=>levels.flatMap(n=>[n,n,n,255])
 test('maximum and minimum contrast',()=>{
@@ -50,4 +50,38 @@ test('weakest pixel among mixed primaries', () => {
   const k = weakest(rgb(...px), false)
   near(k.ratio, Math.min(...blackRatios))
   assert.equal(k.pixel, blackRatios.indexOf(Math.min(...blackRatios))) // blue is darkest
+})
+
+test('drawBackground centered photo crop covers canvas, centers, and preserves aspect ratio', () => {
+  const cases = [
+    { name: 'square source on wide canvas', canvas: { width: 1600, height: 900 }, photo: { width: 1000, height: 1000 } },
+    { name: 'wide source on square canvas', canvas: { width: 1000, height: 1000 }, photo: { width: 1600, height: 900 } },
+    { name: 'portrait source on wide canvas', canvas: { width: 1200, height: 600 }, photo: { width: 600, height: 1200 } },
+    { name: 'landscape source on portrait canvas', canvas: { width: 600, height: 1200 }, photo: { width: 1200, height: 600 } },
+  ]
+  for (const { name, canvas, photo } of cases) {
+    const calls = []
+    const ctx = {
+      canvas,
+      fillStyle: '',
+      globalAlpha: 1,
+      fillRect() {},
+      drawImage(...args) { calls.push(args) },
+      createLinearGradient() { return { addColorStop() {} } },
+    }
+    drawBackground(ctx, ['#111111', '#eeeeee'], 135, photo, 40)
+    assert.equal(calls.length, 1, name + ': drawImage called once')
+    const [img, dx, dy, dw, dh] = calls[0]
+    assert.equal(img, photo, name + ': passes photo')
+    // Covers both axes (cover fit: drawn rect spans [0, w] x [0, h]).
+    assert.ok(dx <= 0 && dx + dw >= canvas.width - 1e-9, name + ': covers x axis')
+    assert.ok(dy <= 0 && dy + dh >= canvas.height - 1e-9, name + ': covers y axis')
+    // Matches at least one axis tightly (no unnecessary upscaling).
+    assert.ok(Math.abs(dw - canvas.width) < 1e-9 || Math.abs(dh - canvas.height) < 1e-9, name + ': tight cover fit')
+    // Centered on both axes.
+    near(dx + dw / 2, canvas.width / 2)
+    near(dy + dh / 2, canvas.height / 2)
+    // Preserves source aspect ratio.
+    near(dw / dh, photo.width / photo.height)
+  }
 })
