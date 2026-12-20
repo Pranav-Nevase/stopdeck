@@ -4,6 +4,14 @@
 
 An offline gradient editor for designers and game developers. Pick a palette, adjust each color and the angle, then copy the code or download a file. No build step, account or network connection required.
 
+## Meet the contributors
+
+[@yuvvalhushcoder](https://github.com/yuvvalhushcoder) contributed the [responsive banner example](#responsive-gradient-banner) in [PR #8](https://github.com/tohar241/stopdeck/pull/8). [See everyone who has contributed](https://github.com/tohar241/stopdeck/graphs/contributors).
+
+## Make your first change
+
+[Choose an unclaimed issue](https://github.com/tohar241/stopdeck/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and check the comments before starting. Open `index.html` locally to try your change, then describe how you tested it in your pull request. [Ask for help or suggest an idea](https://github.com/tohar241/stopdeck/discussions/9).
+
 ## Try it
 
 Download the ZIP from the green **Code** menu, extract it and open **index.html**. Keep contrast.js and gradients.js beside it.
