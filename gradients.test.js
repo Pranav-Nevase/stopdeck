@@ -18,3 +18,24 @@ for(const [angle,coords] of [[0,[.5,1,.5,0]],[90,[0,.5,1,.5]],[135,[0,0,1,1]],[2
     assert.deepEqual([...svg.matchAll(/[xy][12]="([^"]+)"/g)].map(m=>Number(m[1])),coords)
   })
 }
+
+// Issue #10: SVG stops stay evenly spaced for two to five colors.
+const spacingSets = {
+  2: ['#071b33', '#ffc58e'],
+  3: ['#18144f', '#166ada', '#83f9e3'],
+  4: ['#36196a', '#c04185', '#ff7354', '#ffdf87'],
+  5: ['#100c25', '#552da1', '#ff70ec', '#83f9e3', '#fff6b0']
+}
+for (const [count, colors] of Object.entries(spacingSets)) {
+  test('SVG stops evenly spaced for ' + count + ' colors', () => {
+    const n = Number(count)
+    assert.equal(colors.length, n)
+    assert.equal(new Set(colors).size, n)
+    const svg = encodeGradient(colors, 125, 'SVG')
+    const offsets = [...svg.matchAll(/<stop offset="([^"]+)"/g)].map(m => Number(m[1]))
+    assert.equal(offsets.length, n)
+    assert.equal(offsets[0], 0)
+    assert.equal(offsets[n - 1], 1)
+    offsets.forEach((o, i) => assert.ok(Math.abs(o - i / (n - 1)) < 1e-9, 'stop ' + i + ' at ' + o))
+  })
+}
