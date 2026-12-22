@@ -18,6 +18,15 @@ const palettes = [
   ["Stormglass", 235, ["#182745","#766d9e","#c1cadb"]]
 ]
 
+function presetFocusIndex(index, key) {
+  const last = palettes.length - 1
+  if (key === 'ArrowLeft') return Math.max(0, index - 1)
+  if (key === 'ArrowRight') return Math.min(last, index + 1)
+  if (key === 'Home') return 0
+  if (key === 'End') return last
+  return null
+}
+
 function css(colors, angle) {
   return 'linear-gradient(' + angle + 'deg, ' + colors.join(', ') + ')'
 }
@@ -51,4 +60,4 @@ function encodeGradient(colors, angle, format) {
     '<rect width="1024" height="1024" fill="url(#g)"/></svg>'
   ].join('\n')
 }
-if (typeof module !== 'undefined') module.exports = { palettes, css, tokens, encodeGradient }
+if (typeof module !== 'undefined') module.exports = { palettes, css, tokens, encodeGradient, presetFocusIndex }
