@@ -1,6 +1,16 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const { palettes, encodeGradient } = require('./gradients')
+const { palettes, encodeGradient, presetFocusIndex } = require('./gradients')
+test('preset focus stops at each end and leaves activation to the button', () => {
+  const last = palettes.length - 1
+  assert.equal(presetFocusIndex(0, 'ArrowLeft'), 0)
+  assert.equal(presetFocusIndex(0, 'ArrowRight'), 1)
+  assert.equal(presetFocusIndex(last, 'ArrowLeft'), last - 1)
+  assert.equal(presetFocusIndex(last, 'ArrowRight'), last)
+  assert.equal(presetFocusIndex(last, 'Home'), 0)
+  assert.equal(presetFocusIndex(0, 'End'), last)
+  for (const key of ['Enter', ' ', 'Tab', 'ArrowDown']) assert.equal(presetFocusIndex(1, key), null)
+})
 test('unique names', () => assert.equal(new Set(palettes.map(p=>p[0].toLowerCase())).size,palettes.length))
 for (const [name,angle,colors] of palettes) test(name,()=>{
   assert.match(name,/^[a-z0-9 ]+$/i)

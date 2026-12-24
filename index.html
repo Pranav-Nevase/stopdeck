@@ -236,6 +236,13 @@ palettes.forEach(([name,angle,colors],i)=>{
  const button=document.createElement('button'),sample=document.createElement('span')
  sample.style.background=css(colors,angle)
  button.append(sample,name)
+ button.onkeydown=e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+  const next=presetFocusIndex(i,e.key)
+  if(next===null)return
+  e.preventDefault()
+  el('library').children[next].focus()
+ }
  button.onclick=()=>{
   select(i)
   if(window.scrollY>90)window.scrollTo(0,0)
